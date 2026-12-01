@@ -1,0 +1,82 @@
+@model ReviewPage
+@{
+    ViewData["Title"] = "Repasar flashcards";
+    var cards = Model.StudyCards ?? Array.Empty<Card>();
+    var number = Model.FreePractice ? Model.CardIndex + 1 : 1;
+    var total = cards.Count;
+    var deckId = Model.Deck.Id;
+}
+<a class="live-back" href="/mazos/@deckId">← Volver al mazo</a>
+<div class="live-title"><div><h1>@Model.Deck.Name</h1></div></div>
+@if (Model.Card is { } card)
+{
+  <section class="live-review" id="study-session" aria-label="Repaso de flashcards"
+           data-deck-id="@deckId" data-mode="@(Model.FreePractice ? "libre" : "programado")"
+           data-start-index="@Model.CardIndex">
+    <div class="live-study-status">
+      <p class="live-review-count" id="study-status" aria-live="polite">@(Model.FreePractice ? "Práctica libre" : $"Flashcards pendientes hoy: {Model.Pending}")</p>
+      <span id="study-counter" class="live-card-count" aria-live="polite">@number de @total</span>
+    </div>
+    <div class="live-session-progress" aria-hidden="true"><span id="study-progress" style="width:@(total == 0 ? 0 : number * 100.0 / total)%"></span></div>
+
+    <input class="live-flip" type="checkbox" id="reveal" aria-label="Mostrar respuesta">
+    <div class="live-flash-stage" id="study-stage">
+      <label for="reveal" tabindex="0" role="button" aria-label="Voltear flashcard: mostrar respuesta" class="white-panel live-flash live-front">
+        <span class="live-subject">Pregunta</span><span class="live-markdown" id="study-question">@CardFormatting.Render(card.Question)</span>
+      </label>
+      <label for="reveal" tabindex="0" role="button" aria-label="Voltear flashcard: mostrar pregunta" class="white-panel live-flash live-answer">
+        <span class="live-subject">Respuesta</span><span class="live-markdown" id="study-answer">@CardFormatting.Render(card.Answer)</span>
+      </label>
+    </div>
+    <div class="live-study-controls">
+      @if (Model.FreePractice)
+      {
+        <a id="study-prev" class="btn btn-outline live-study-arrow" href="/mazos/@deckId/estudiar?modo=libre&amp;indice=@(Model.CardIndex - 1)"
+           aria-label="Flashcard anterior" aria-disabled="@(Model.CardIndex == 0 ? "true" : "false")">←</a>
+      }
+      <label class="btn btn-outline live-flip-label" for="reveal"><span class="live-show">Voltear flashcard</span><span class="live-hide">Volver a la pregunta</span></label>
+      @if (Model.FreePractice)
+      {
+        <a id="study-next" class="btn btn-outline live-study-arrow" href="/mazos/@deckId/estudiar?modo=libre&amp;indice=@(Model.CardIndex + 1)"
+           aria-label="Siguiente flashcard" aria-disabled="@(Model.CardIndex == total - 1 ? "true" : "false")">→</a>
+      }
+    </div>
+    @if (!Model.FreePractice)
+    {
+      <form class="live-rate" id="study-rate" method="post" action="/mazos/@deckId/estudiar">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="cardId" value="@card.Id">
+        <input type="hidden" name="revision" value="@Model.Deck.Revision">
+        <div class="live-actions">
+          <button type="submit" class="btn btn-outline" name="rating" value="Again" title="No logré recordarla; volverá al final de esta sesión y quedará programada para mañana">Otra vez</button>
+          <button type="submit" class="btn btn-outline" name="rating" value="Hard" title="La recordé, pero me costó bastante">Difícil</button>
+          <button type="submit" class="btn btn-primary" name="rating" value="Good" title="La recordé con un esfuerzo normal">Bien</button>
+          <button type="submit" class="btn btn-outline" name="rating" value="Easy" title="La recordé con facilidad; tardará más en aparecer">Fácil</button>
+        </div>
+      </form>
+    }
+    <p class="live-study-error" id="study-error" role="alert" hidden></p>
+    <div id="study-finished" class="white-panel live-empty" hidden>
+      <h2>Terminaste el repaso de hoy</h2>
+      <a class="btn btn-primary" href="/mazos/@deckId">Volver al mazo</a>
+    </div>
+    <template id="study-templates">
+      @foreach (var item in cards)
+      {
+        <article data-card-id="@item.Id">
+          <div class="study-source-question">@CardFormatting.Render(item.Question)</div>
+          <div class="study-source-answer">@CardFormatting.Render(item.Answer)</div>
+        </article>
+      }
+    </template>
+  </section>
+  <script src="~/js/code-colors.js" asp-append-version="true" defer></script>
+  <script src="~/js/study.js" asp-append-version="true" defer></script>
+}
+else
+{
+  <section class="white-panel live-empty">
+    @if (Model.Deck.Cards.Count == 0) { <h2>Todavía no hay flashcards</h2><a class="btn btn-primary" href="/mazos/@deckId/flashcards/nueva">Nueva flashcard</a> }
+    else { <h2>Terminaste el repaso de hoy</h2><a class="btn btn-primary" href="/mazos/@deckId/estudiar?modo=libre">Estudiar flashcards</a> }
+  </section>
+}

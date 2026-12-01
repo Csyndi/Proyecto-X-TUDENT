@@ -1,0 +1,55 @@
+@model DeckList
+@{
+    ViewData["Title"] = Model.Dashboard ? "Mi panel" : "Mis mazos";
+    var todayCount = Model.Decks.Sum(deck => StudyPlanner.PendingToday(deck, Model.Today).Count());
+    var cardCount = Model.Decks.Sum(deck => deck.Cards.Count);
+    var studiedCount = Model.Decks.Sum(deck => deck.Cards.Count(card => card.ReviewCount > 0));
+    var culture = CultureInfo.GetCultureInfo("es-MX");
+}
+<div class="live-title">
+  <div><h1>@ViewData["Title"]</h1>
+    @if (Model.Dashboard) { <p>@Model.Today.ToString("dddd d 'de' MMMM", culture)</p> }
+  </div>
+  <a class="btn btn-primary" href="/mazos/nuevo">@(Model.Dashboard ? "Crear mazos" : "Nuevo mazo")</a>
+</div>
+@if (Model.Dashboard)
+{
+    <section class="dash-hero live-hero"><div class="dash-hero-copy">
+        <h2>Tu plan de hoy</h2>
+        @{
+            var firstPending = Model.Decks.FirstOrDefault(deck => StudyPlanner.PendingToday(deck, Model.Today).Any());
+        }
+        @if (firstPending is not null)
+        { <a class="btn btn-white" href="/mazos/@firstPending.Id/estudiar">Estudiar hoy</a> }
+        else
+        { <a class="btn btn-white" href="/progreso">Ver plan de repaso</a> }
+    </div></section>
+    <div class="stats-grid live-stats">
+      <div class="stat-box"><div><div class="stat-value">@Model.Decks.Count</div><div class="stat-label">@(Model.Decks.Count == 1 ? "Mazo" : "Mazos")</div></div></div>
+      <div class="stat-box"><div><div class="stat-value">@cardCount</div><div class="stat-label">Flashcards</div></div></div>
+      <div class="stat-box"><div><div class="stat-value">@studiedCount</div><div class="stat-label">Flashcards ya vistas</div></div></div>
+    </div>
+    <h2 class="live-section-title">Mis mazos</h2>
+}
+@if (Model.Decks.Count == 0)
+{
+    <section class="white-panel live-empty"><h2>Crea tu primer mazo</h2><a class="btn btn-outline" href="/mazos/nuevo">Crear mazo</a></section>
+}
+else
+{
+    <div class="units-grid">
+    @foreach (var deck in Model.Decks)
+    {
+        var reviewed = deck.Cards.Count(card => card.ReviewCount > 0);
+        <article class="unit-card live-unit">
+          @if (!string.IsNullOrWhiteSpace(deck.Subject)) { <p class="live-subject">@deck.Subject</p> }
+          <h3><a href="/mazos/@deck.Id">@deck.Name</a></h3>
+          <p>Fecha límite: <time datetime="@deck.Deadline.ToString("yyyy-MM-dd")">@deck.Deadline.ToString("d MMM yyyy", culture)</time></p>
+          <p>@reviewed de @deck.Cards.Count flashcards vistas</p>
+          <div class="unit-card-foot"><a class="link-more" href="/mazos/@deck.Id">Abrir mazo →</a>
+            @if (deck.Cards.Count > 0) { <a class="pill pill-blue" href="/mazos/@deck.Id/estudiar?modo=libre">Practicar flashcards</a> }
+          </div>
+        </article>
+    }
+    </div>
+}

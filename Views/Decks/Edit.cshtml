@@ -1,0 +1,37 @@
+@model DeckEditor
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar mazo" : "Nuevo mazo";
+    var url = Model.Id.HasValue ? $"/mazos/{Model.Id}/editar" : "/mazos/nuevo";
+    var backUrl = Model.Id.HasValue ? $"/mazos/{Model.Id}" : "/mazos";
+    var earliest = Model.Input.Deadline < Model.Today ? Model.Input.Deadline : Model.Today;
+}
+<a class="live-back" href="@backUrl">← Volver</a>
+<div class="live-title"><h1>@ViewData["Title"]</h1></div>
+<section class="white-panel live-form-panel">
+    <form method="post" action="@url" class="live-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="live-error" role="alert"></div>
+        <label for="name">Nombre del mazo</label>
+        <input id="name" name="Name" class="text-field" value="@Model.Input.Name" maxlength="120" required placeholder="Ej. Álgebra lineal">
+        <label for="subject">Materia <span class="live-help">(opcional)</span></label>
+        <input id="subject" name="Subject" class="text-field" value="@Model.Input.Subject" maxlength="80" placeholder="Ej. Matemáticas">
+        <label for="deadline">Fecha límite</label>
+        <input id="deadline" name="Deadline" type="date" class="text-field" value="@Model.Input.Deadline?.ToString("yyyy-MM-dd")" min="@earliest?.ToString("yyyy-MM-dd")" required>
+        
+        <div class="live-actions">
+            <button class="btn btn-primary" type="submit">@(Model.Id.HasValue ? "Guardar cambios" : "Crear mazo")</button>
+            <a class="btn btn-outline" href="@backUrl">Cancelar</a>
+        </div>
+    </form>
+    @if (Model.Id.HasValue)
+    {
+        <details class="live-delete">
+            <summary>Eliminar mazo</summary>
+            <p>Se borrará este mazo y sus flashcards.</p>
+            <form method="post" action="/mazos/@Model.Id/eliminar">
+                @Html.AntiForgeryToken()
+                <button class="btn live-danger" type="submit">Confirmar eliminación</button>
+            </form>
+        </details>
+    }
+</section>

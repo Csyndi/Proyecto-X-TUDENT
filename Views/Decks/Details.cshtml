@@ -1,0 +1,53 @@
+@model DeckDetail
+@{
+    ViewData["Title"] = Model.Deck.Name;
+    var deck = Model.Deck;
+    var studied = deck.Cards.Count(card => card.ReviewCount > 0);
+    var pending = StudyPlanner.PendingToday(deck, Model.Today).Count();
+    var percent = deck.Cards.Count == 0 ? 0 : studied * 100 / deck.Cards.Count;
+    var culture = CultureInfo.GetCultureInfo("es-MX");
+}
+<a class="live-back" href="/mazos">← Mis mazos</a>
+<div class="live-title"><div>
+  @if (!string.IsNullOrWhiteSpace(deck.Subject)) { <p class="live-subject">@deck.Subject</p> }
+  <h1>@deck.Name</h1><p>Fecha límite: <time datetime="@deck.Deadline.ToString("yyyy-MM-dd")">@deck.Deadline.ToString("d 'de' MMMM 'de' yyyy", culture)</time></p>
+</div><div class="live-actions"><a class="btn btn-outline" href="/mazos/@deck.Id/editar">Editar mazo</a><a class="btn btn-primary" href="/mazos/@deck.Id/flashcards/nueva">Nueva flashcard</a></div></div>
+<div class="live-detail-grid">
+ <div class="live-column">
+  <section class="white-panel live-study-summary"><h2>Repaso de hoy</h2>
+   @if (deck.Deadline < Model.Today) { <p>La fecha límite ya pasó.</p> }
+   else if (pending > 0) { <p>Hay @pending flashcards listas para practicar.</p> }
+   else { <p>@(deck.Cards.Count == 0 ? "Todavía no hay flashcards en el mazo." : "Estás al día con este mazo.")</p> }
+   @if (deck.Cards.Count > 0)
+   {
+     <div class="live-actions">
+       <a class="btn btn-primary" href="/mazos/@deck.Id/estudiar">@(pending > 0 ? "Empezar repaso →" : "Estudiar flashcards →")</a>
+       @if (pending > 0) { <a class="btn btn-outline" href="/mazos/@deck.Id/estudiar?modo=libre">Práctica libre</a> }
+     </div>
+   }
+   <div class="live-meter"><label for="deck-progress">@studied de @deck.Cards.Count flashcards vistas</label><progress id="deck-progress" max="100" value="@percent">@percent%</progress></div>
+  </section>
+  <section class="white-panel"><h2>Flashcards del mazo</h2>
+    @if (deck.Cards.Count == 0) { <p>Todavía no hay flashcards.</p> }
+    else { <ul class="live-card-list">
+      @foreach (var card in deck.Cards)
+      {
+        var preview = card.Question.Length > 115 ? card.Question[..115] + "…" : card.Question;
+        var answerPreview = card.Answer.Length > 115 ? card.Answer[..115] + "…" : card.Answer;
+        <li><div class="card-main"><strong>@preview</strong><small>@answerPreview</small></div><div class="card-actions"><a href="/mazos/@deck.Id/flashcards/@card.Id/editar" aria-label="Editar flashcard">Editar</a></div></li>
+      }
+    </ul> }
+  </section>
+ </div>
+ <aside class="live-column">
+   <section class="white-panel"><h2>Plan por día</h2><partial name="_PlanDays" model="Model.Plan" /></section>
+   <section class="white-panel"><h2>Archivo CSV</h2>
+     @if (TempData["ImportError"] is string error) { <p class="live-error" role="alert">@error</p> }
+     <form method="post" action="/mazos/@deck.Id/importar" enctype="multipart/form-data" class="live-form">
+       @Html.AntiForgeryToken()
+       <label for="csv">Importar flashcards</label><input id="csv" name="csv" type="file" accept=".csv,text/csv" required>
+       <div class="live-actions"><button type="submit" class="btn btn-outline">Importar</button><a class="btn btn-outline" href="/mazos/@deck.Id/exportar">Exportar CSV</a></div>
+     </form>
+   </section>
+ </aside>
+</div>

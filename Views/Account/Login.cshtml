@@ -1,0 +1,18 @@
+@model AccountInput
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Iniciar sesión";
+}
+<div class="auth-intro">
+    <h1>Iniciar sesión</h1>
+</div>
+<form class="auth-form" asp-action="Login" method="post">
+    <div asp-validation-summary="All" class="live-error" role="alert"></div>
+    <input asp-for="ReturnUrl" type="hidden">
+    <label asp-for="Email" class="field-label"></label>
+    <div class="input-wrap"><input asp-for="Email" type="email" autocomplete="username" required maxlength="254"></div>
+    <label asp-for="Password" class="field-label"></label>
+    <div class="input-wrap"><input asp-for="Password" type="password" autocomplete="current-password" required maxlength="128"></div>
+    <button class="btn btn-primary btn-lg btn-full" type="submit">Entrar</button>
+</form>
+<div class="auth-swap">¿Aún no tienes cuenta? <a asp-action="Register">Crear cuenta</a></div>

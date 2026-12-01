@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1C0140">
+  <title>@ViewData["Title"] · X-TUDENT</title>
+  <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/app.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/lunes.css" asp-append-version="true">
+</head>
+<body>
+<div class="auth-shell">
+  <main class="auth-main">
+    <header class="auth-header">
+      <a class="brand" href="/" aria-label="X-TUDENT, volver al inicio"><span class="brand-mark demo-brand-logo"><img src="~/img/xtudent-logo.png" alt=""></span><span class="brand-name"><span>X-</span><span class="demo-brand-blue">TUDENT</span></span></a>
+      <a href="/" class="auth-back">← Volver al inicio</a>
+    </header>
+    <div class="auth-center">@RenderBody()</div>
+  </main>
+</div>
+</body>
+</html>

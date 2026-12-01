@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1C0140"><title>@ViewData["Title"] · X-TUDENT</title>
+  <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/app.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/lunes.css" asp-append-version="true">
+</head>
+<body>
+<div class="app-shell xt-live">
+  <aside class="sidebar" aria-label="Barra lateral">
+    <div class="sidebar-head"><a class="brand" href="/panel" aria-label="X-TUDENT, abrir panel"><span class="brand-mark demo-brand-logo"><img src="~/img/xtudent-logo.png" alt=""></span><span class="brand-name"><span>X-</span><span class="demo-brand-blue">TUDENT</span></span></a></div>
+    <div class="sidebar-body"><nav aria-label="Menú principal">
+      @foreach (var item in new[] { ("/panel", "Inicio", "home"), ("/mazos", "Mis mazos", "decks"), ("/progreso", "Progreso", "progress") })
+      {
+        var active = item.Item1 == "/mazos" ? Context.Request.Path.StartsWithSegments("/mazos") : Context.Request.Path == item.Item1;
+        <a class="side-link @(active ? "active" : "")" href="@item.Item1" aria-current="@(active ? "page" : null)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          @if (item.Item3 == "home") { <path d="m3 10 9-7 9 7v10H3z M9 20v-7h6v7"/> }
+          else if (item.Item3 == "decks") { <path d="m3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5"/> }
+          else { <path d="M3 3v18h18 M7 15l4-4 4 3 5-7"/> }
+          </svg><span>@item.Item2</span>
+        </a>
+      }
+    </nav></div>
+  </aside>
+  <div class="app-column">
+    <header class="topbar"><form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-ghost btn-small" type="submit">Cerrar sesión</button></form></header>
+    <main class="app-main" id="contenido">
+      @if (TempData["Notice"] is string notice) { <p class="live-notice" role="status">@notice</p> }
+      @RenderBody()
+    </main>
+  </div>
+</div>
+</body>
+</html>

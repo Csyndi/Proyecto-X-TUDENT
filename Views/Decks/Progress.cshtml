@@ -1,0 +1,28 @@
+@model DeckList
+@{
+    ViewData["Title"] = "Progreso de estudio";
+    var culture = CultureInfo.GetCultureInfo("es-MX");
+}
+<div class="live-title"><div><h1>Progreso de estudio</h1></div></div>
+@if (Model.Decks.Count == 0)
+{ <section class="white-panel live-empty"><h2>Todavía no hay mazos</h2><a class="btn btn-primary" href="/mazos/nuevo">Crear mazo</a></section> }
+else
+{
+  <div class="live-progress-grid">
+  @foreach (var deck in Model.Decks)
+  {
+    var studied = deck.Cards.Count(card => card.ReviewCount > 0);
+    var percent = deck.Cards.Count == 0 ? 0 : studied * 100 / deck.Cards.Count;
+    var upcoming = StudyPlanner.Upcoming(deck, Model.Today);
+    <article class="white-panel live-progress-card"><h2><a href="/mazos/@deck.Id">@deck.Name</a></h2>
+      <p>Fecha límite: <time datetime="@deck.Deadline.ToString("yyyy-MM-dd")">@deck.Deadline.ToString("d 'de' MMMM", culture)</time></p>
+      <div class="live-meter"><label for="progress-@deck.Id">@studied de @deck.Cards.Count flashcards vistas</label><progress id="progress-@deck.Id" max="100" value="@percent">@percent%</progress></div>
+      <partial name="_PlanDays" model="upcoming" />
+      @if (StudyPlanner.PendingToday(deck, Model.Today).Any())
+      { <a class="link-more" href="/mazos/@deck.Id/estudiar">Estudiar hoy →</a> }
+      else
+      { <a class="link-more" href="/mazos/@deck.Id">Abrir mazo →</a> }
+    </article>
+  }
+  </div>
+}

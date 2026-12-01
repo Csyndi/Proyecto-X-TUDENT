@@ -1,0 +1,39 @@
+@{
+    Layout = null;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1C0140">
+  <meta name="description" content="X-TUDENT, estudio con flashcards.">
+  <title>X-TUDENT — Estudia con flashcards</title>
+  <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/app.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/lunes.css" asp-append-version="true">
+</head>
+<body class="welcome-page">
+<div class="welcome-shell">
+  <header class="welcome-header">
+    <a class="welcome-brand" href="/" aria-label="X-TUDENT, inicio"><img src="~/img/xtudent-logo.png" alt="" width="43" height="43"><span class="welcome-brand-text"><span class="welcome-brand-x">X-</span><span class="welcome-brand-blue">TUDENT</span></span></a>
+    <div class="welcome-header-actions">
+      @if (signedIn)
+      {
+        <a class="welcome-login" href="/panel">Mi panel</a>
+      }
+      else
+      {
+        <a class="welcome-login" href="/cuenta/entrar">Entrar</a>
+        <a class="welcome-register" href="/cuenta/registro">Crear cuenta <span aria-hidden="true">↗</span></a>
+      }
+    </div>
+  </header>
+  <main class="welcome-main"><section class="welcome-content" aria-labelledby="welcome-title">
+    <h1 id="welcome-title">Estudia con <span>flashcards</span></h1>
+    <p class="welcome-description">Estudia de manera organizada cada día con mazos de flashcards.</p>
+  </section></main>
+</div>
+</body>
+</html>

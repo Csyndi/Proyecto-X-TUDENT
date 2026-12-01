@@ -1,0 +1,19 @@
+@model AccountInput
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Crear cuenta";
+}
+<div class="auth-intro">
+    <h1>Crea tu cuenta</h1>
+    <p>Tus mazos y tu avance quedarán guardados en tu cuenta.</p>
+</div>
+<form class="auth-form" asp-action="Register" method="post">
+    <div asp-validation-summary="All" class="live-error" role="alert"></div>
+    <label asp-for="Email" class="field-label"></label>
+    <div class="input-wrap"><input asp-for="Email" type="email" autocomplete="username" required maxlength="254"></div>
+    <label asp-for="Password" class="field-label"></label>
+    <div class="input-wrap"><input asp-for="Password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" aria-describedby="password-hint"></div>
+    <p id="password-hint" class="live-help">Usa al menos 10 caracteres con mayúscula, minúscula, número y símbolo.</p>
+    <button class="btn btn-primary btn-lg btn-full" type="submit">Crear cuenta</button>
+</form>
+<div class="auth-swap">¿Ya tienes cuenta? <a asp-action="Login">Iniciar sesión</a></div>
